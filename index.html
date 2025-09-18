@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Genius</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white antialiased">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <!-- Header -->
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 mb-2">
+                Prompt Genius
+            </h1>
+            <p class="text-gray-400 text-lg">Your AI-Powered Creative Partner</p>
+            <div id="auth-status" class="mt-2 text-xs text-gray-500">Connecting...</div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Left Panel: Controls -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Generator Controls -->
+                <div class="p-6 rounded-2xl glassmorphism">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Craft Your Prompt</h2>
+                    
+                    <!-- Category -->
+                    <div>
+                        <label for="category" class="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                        <select id="category" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                            <option>AI Art</option>
+                            <option>Blog Writing</option>
+                            <option>Coding Help</option>
+                            <option>Marketing</option>
+                            <option>Storytelling</option>
+                        </select>
+                    </div>
+
+                    <!-- Topic -->
+                    <div class="mt-4">
+                        <label for="topic" class="block text-sm font-medium text-gray-300 mb-2">Topic / Keyword</label>
+                        <input type="text" id="topic" placeholder="e.g., 'futuristic city', 'python decorators'" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- Tone -->
+                    <div class="mt-4">
+                        <label for="tone" class="block text-sm font-medium text-gray-300 mb-2">Tone</label>
+                        <select id="tone" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                            <option>Professional</option>
+                            <option>Creative</option>
+                            <option>Humorous</option>
+                            <option>Formal</option>
+                            <option>Inspirational</option>
+                        </select>
+                    </div>
+
+                    <!-- Complexity -->
+                    <div class="mt-4">
+                        <label for="complexity" class="block text-sm font-medium text-gray-300 mb-2">Complexity</label>
+                         <select id="complexity" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                            <option>Simple</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                        </select>
+                    </div>
+                    
+                    <button id="generate-btn" class="w-full mt-6 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generate Prompts</span>
+                    </button>
+                </div>
+
+                <!-- Favorites Section -->
+                 <div class="p-6 rounded-2xl glassmorphism">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Saved Prompts</h2>
+                    <div class="flex space-x-2 mb-4">
+                        <button id="import-btn" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-3 rounded-lg text-sm transition"><i class="fas fa-upload mr-2"></i>Import</button>
+                        <input type="file" id="import-file" class="hidden" accept=".json">
+                        <button id="export-btn" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-3 rounded-lg text-sm transition"><i class="fas fa-download mr-2"></i>Export</button>
+                    </div>
+                    <div id="favorites-list" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                        <!-- Favorite items will be injected here -->
+                        <p class="text-gray-400 text-sm">You haven't saved any prompts yet.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel: Prompt Display -->
+            <div class="lg:col-span-2">
+                <div id="prompt-display-area" class="space-y-4">
+                    <!-- Loader -->
+                    <div id="loader" class="hidden items-center justify-center p-10">
+                        <div class="loader"></div>
+                        <p class="ml-4 text-gray-400">Brewing up some creative prompts...</p>
+                    </div>
+                    <!-- Error Message -->
+                    <div id="error-message" class="hidden p-4 rounded-lg bg-red-900 border border-red-700 text-red-200"></div>
+                    <!-- Initial State Message -->
+                    <div id="initial-message" class="text-center p-10 glassmorphism rounded-2xl">
+                         <i class="fa-solid fa-lightbulb text-5xl text-yellow-300 mb-4"></i>
+                         <h3 class="text-2xl font-semibold">Welcome to Prompt Genius!</h3>
+                         <p class="text-gray-400 mt-2">Use the controls on the left to generate your first set of AI prompts.</p>
+                    </div>
+                    <!-- Generated prompts will be appended here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-5 rounded-lg shadow-lg opacity-0 transform translate-y-10 transition-all duration-300">
+        Copied to clipboard!
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // --- Firebase/System Configuration ---
+        // These are global variables provided by the execution environment.
+        // In a local setup, you would replace these with your actual Firebase config.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'prompt-genius-local';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyCDVuHyfdXuMZ0Nb1P824AeSWxIXWNLaA",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : undefined;
+        
+        // --- Gemini API Configuration ---
+        // IMPORTANT: The API key is left empty. The execution environment will provide it.
+        // For local development, create a .env file and use a library like 'dotenv'.
+        // NEVER expose your API key on the client-side in a production application.
+        // This call should be made from a secure backend server.
+        const GEMINI_API_KEY = "AIzaSyC-DVuHyfdXuMZ0Nb1P824AeSWxIXWNLaA";
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, collection, addDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Initialization ---
+        let app, auth, db;
+        let userId = null;
+        let favoritesUnsubscribe = () => {}; // To detach listener on auth change
+        
+        // --- Application State ---
+        const state = {
+            favorites: [],
+        };
+        
+        // --- DOM Elements ---
+        const generateBtn = document.getElementById('generate-btn');
+        const promptDisplayArea = document.getElementById('prompt-display-area');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('error-message');
+        const initialMessage = document.getElementById('initial-message');
+        const favoritesList = document.getElementById('favorites-list');
+        const authStatus = document.getElementById('auth-status');
+        const importBtn = document.getElementById('import-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const importFile = document.getElementById('import-file');
+
+        // --- Utility Functions ---
+        const showToast = (message) => {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-10');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-10');
+            }, 2000);
+        };
+
+        const copyToClipboard = (text) => {
+            // Using document.execCommand as a fallback for iframe environments
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                showToast('Failed to copy!');
+            }
+            document.body.removeChild(textArea);
+        };
+        
+        // --- UI Rendering ---
+        const renderPromptCard = (promptData, isFavorite) => {
+            const difficultyColors = {
+                Easy: 'text-green-400 bg-green-900',
+                Medium: 'text-yellow-400 bg-yellow-900',
+                Hard: 'text-red-400 bg-red-900',
+            };
+            
+            const card = document.createElement('div');
+            card.className = 'p-6 rounded-2xl glassmorphism fade-in';
+            card.setAttribute('aria-live', 'polite');
+
+            card.innerHTML = `
+                <p class="text-gray-200 mb-4" aria-label="Generated Prompt">${promptData.prompt}</p>
+                
+                <div class="flex flex-wrap items-center gap-2 mb-4 text-sm">
+                    <span class="font-semibold px-2 py-1 rounded-full ${difficultyColors[promptData.difficulty] || 'text-gray-400 bg-gray-700'}" aria-label="Difficulty">${promptData.difficulty}</span>
+                    ${promptData.tags.map(tag => `<span class="bg-gray-700 text-gray-300 px-2 py-1 rounded-full" aria-label="Tag">${tag}</span>`).join('')}
+                </div>
+                
+                <div class="mt-4 p-4 border border-gray-700 rounded-lg bg-gray-900/50">
+                    <p class="text-sm font-semibold text-gray-400 mb-2">Example Output:</p>
+                    <p class="text-xs text-gray-400 italic" aria-label="Example Output">${promptData.example}</p>
+                </div>
+
+                <div class="flex items-center space-x-2 mt-4">
+                    <button class="copy-btn flex-1 text-center bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-3 rounded-lg text-sm transition" data-prompt="${encodeURIComponent(promptData.prompt)}"><i class="fas fa-copy mr-2"></i>Copy</button>
+                    <button class="fav-btn flex-1 text-center font-semibold py-2 px-3 rounded-lg text-sm transition ${isFavorite ? 'bg-pink-600 hover:bg-pink-700 text-white' : 'bg-gray-700 hover:bg-gray-600 text-white'}" data-prompt-id="${promptData.id}"><i class="fas fa-heart mr-2"></i>${isFavorite ? 'Saved' : 'Save'}</button>
+                    <button class="share-twitter-btn flex-shrink-0 w-10 h-10 bg-gray-700 hover:bg-blue-500 rounded-lg transition" aria-label="Share on Twitter"><i class="fab fa-twitter"></i></button>
+                    <button class="share-whatsapp-btn flex-shrink-0 w-10 h-10 bg-gray-700 hover:bg-green-500 rounded-lg transition" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                </div>
+            `;
+            return card;
+        };
+
+        const renderFavorites = () => {
+            favoritesList.innerHTML = '';
+            if (state.favorites.length === 0) {
+                favoritesList.innerHTML = '<p class="text-gray-400 text-sm">You haven\'t saved any prompts yet.</p>';
+                return;
+            }
+            state.favorites.forEach(fav => {
+                const favEl = document.createElement('div');
+                favEl.className = 'flex justify-between items-center bg-gray-800 p-2 rounded-lg';
+                favEl.innerHTML = `
+                    <p class="text-sm text-gray-300 truncate pr-2">${fav.prompt}</p>
+                    <button class="delete-fav-btn text-red-500 hover:text-red-400 flex-shrink-0" data-id="${fav.id}" aria-label="Delete saved prompt"><i class="fas fa-trash"></i></button>
+                `;
+                favoritesList.appendChild(favEl);
+            });
+        };
+
+        const setLoading = (isLoading) => {
+            if (isLoading) {
+                loader.classList.remove('hidden');
+                loader.classList.add('flex');
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Generating...</span>`;
+                errorMessage.classList.add('hidden');
+                initialMessage.classList.add('hidden');
+            } else {
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate Prompts</span>`;
+            }
+        };
+
+        const displayError = (message) => {
+            errorMessage.textContent = `Error: ${message}`;
+            errorMessage.classList.remove('hidden');
+        };
+
+        // --- Firebase Logic ---
+        const setupFirebase = () => {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setupAuthListener();
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                displayError("Could not connect to services.");
+                authStatus.textContent = 'Connection failed';
+                authStatus.classList.add('text-red-500');
+            }
+        };
+
+        const setupAuthListener = () => {
+            onAuthStateChanged(auth, user => {
+                if (user) {
+                    userId = user.uid;
+                    authStatus.textContent = `Connected (User ID: ${userId.substring(0, 8)}...)`;
+                    authStatus.classList.remove('text-red-500');
+                    authStatus.classList.add('text-green-500');
+                    attachFavoritesListener();
+                } else {
+                    userId = null;
+                    favoritesUnsubscribe(); // Detach old listener
+                    state.favorites = [];
+                    renderFavorites();
+                    authStatus.textContent = 'Not authenticated';
+                    authStatus.classList.add('text-red-500');
+                }
+            });
+        };
+        
+        const authenticateUser = async () => {
+            try {
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Authentication failed:", error);
+                displayError("Authentication failed. Saved prompts will not work.");
+            }
+        };
+
+        const attachFavoritesListener = () => {
+            if (!userId) return;
+            // Detach any existing listener before attaching a new one
+            favoritesUnsubscribe();
+            
+            const favoritesCol = collection(db, 'artifacts', appId, 'users', userId, 'favorites');
+            favoritesUnsubscribe = onSnapshot(favoritesCol, (snapshot) => {
+                state.favorites = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderFavorites();
+            }, (error) => {
+                console.error("Error fetching favorites:", error);
+                displayError("Could not load saved prompts.");
+            });
+        };
+
+        const saveFavorite = async (promptData) => {
+            if (!userId) {
+                showToast("You must be authenticated to save prompts.");
+                return;
+            }
+            try {
+                const favoritesCol = collection(db, 'artifacts', appId, 'users', userId, 'favorites');
+                await addDoc(favoritesCol, promptData);
+                showToast("Prompt saved!");
+            } catch (error) {
+                console.error("Error saving favorite:", error);
+                showToast("Failed to save prompt.");
+            }
+        };
+        
+        const deleteFavorite = async (docId) => {
+             if (!userId) return;
+             try {
+                const docRef = doc(db, 'artifacts', appId, 'users', userId, 'favorites', docId);
+                await deleteDoc(docRef);
+                showToast("Prompt removed.");
+             } catch (error) {
+                console.error("Error deleting favorite:", error);
+                showToast("Failed to remove prompt.");
+             }
+        };
+
+        const importFavorites = async (prompts) => {
+            if (!userId) {
+                showToast("You must be authenticated to import prompts.");
+                return;
+            }
+            try {
+                const favoritesCol = collection(db, 'artifacts', appId, 'users', userId, 'favorites');
+                const batch = writeBatch(db);
+                prompts.forEach(prompt => {
+                    const newDocRef = doc(favoritesCol); // Create a new doc with a generated ID
+                    batch.set(newDocRef, prompt);
+                });
+                await batch.commit();
+                showToast(`Successfully imported ${prompts.length} prompts!`);
+            } catch (error) {
+                console.error("Error importing favorites:", error);
+                showToast("Import failed.");
+            }
+        };
+        
+        // --- Gemini API Logic ---
+        const generatePrompts = async () => {
+            setLoading(true);
+            promptDisplayArea.innerHTML = ''; // Clear previous results
+
+            const category = document.getElementById('category').value;
+            const topic = document.getElementById('topic').value || 'any topic';
+            const tone = document.getElementById('tone').value;
+            const complexity = document.getElementById('complexity').value;
+
+            const systemPrompt = `You are a creative and helpful prompt generation assistant. Your task is to generate 5 high-quality, diverse, and engaging prompts. The prompts must be based on the user's specified category, topic, tone, and complexity. For each prompt, you must provide the prompt text, a few relevant tags, an estimated difficulty (Easy, Medium, or Hard), and a brief example of a good response.`;
+            const userQuery = `Generate prompts for the category "${category}", focusing on the topic "${topic}" with a "${tone}" tone and "${complexity}" complexity.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                prompt: { type: "STRING" },
+                                tags: { type: "ARRAY", items: { type: "STRING" } },
+                                difficulty: { type: "STRING", enum: ["Easy", "Medium", "Hard"] },
+                                example: { type: "STRING" }
+                            },
+                            required: ["prompt", "tags", "difficulty", "example"]
+                        }
+                    }
+                }
+            };
+            
+            try {
+                const response = await fetchWithRetry(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    throw new Error(errorBody.error?.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!jsonText) {
+                    throw new Error("Received an empty response from the AI model.");
+                }
+
+                const generatedPrompts = JSON.parse(jsonText).map(p => ({...p, id: crypto.randomUUID()}));
+                
+                promptDisplayArea.innerHTML = '';
+                generatedPrompts.forEach(p => {
+                    const isFavorite = state.favorites.some(fav => fav.prompt === p.prompt);
+                    const card = renderPromptCard(p, isFavorite);
+                    promptDisplayArea.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error('Error generating prompts:', error);
+                displayError(error.message);
+                promptDisplayArea.innerHTML = '';
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        const fetchWithRetry = async (url, options, retries = 3, delay = 1000) => {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 || response.status >= 500) {
+                        // Throttled or server error, wait and retry
+                        throw new Error(`Server error: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+                }
+            }
+        };
+
+        // --- Event Listeners ---
+        generateBtn.addEventListener('click', generatePrompts);
+        
+        promptDisplayArea.addEventListener('click', (e) => {
+            const copyBtn = e.target.closest('.copy-btn');
+            const favBtn = e.target.closest('.fav-btn');
+            const twitterBtn = e.target.closest('.share-twitter-btn');
+            const whatsappBtn = e.target.closest('.share-whatsapp-btn');
+            
+            if (copyBtn) {
+                copyToClipboard(decodeURIComponent(copyBtn.dataset.prompt));
+            }
+            
+            if (favBtn) {
+                const promptId = favBtn.dataset.promptId;
+                const promptCard = favBtn.closest('.fade-in');
+                const promptText = promptCard.querySelector('p[aria-label="Generated Prompt"]').textContent;
+                
+                const isAlreadyFavorite = state.favorites.some(fav => fav.prompt === promptText);
+
+                if (isAlreadyFavorite) {
+                    showToast("This prompt is already saved!");
+                    return;
+                }
+                
+                const promptData = {
+                     prompt: promptText,
+                     difficulty: promptCard.querySelector('[aria-label="Difficulty"]').textContent,
+                     tags: Array.from(promptCard.querySelectorAll('[aria-label="Tag"]')).map(t => t.textContent),
+                     example: promptCard.querySelector('[aria-label="Example Output"]').textContent,
+                };
+                saveFavorite(promptData);
+                favBtn.classList.add('bg-pink-600', 'hover:bg-pink-700');
+                favBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Saved';
+            }
+            
+            if (twitterBtn) {
+                const promptText = twitterBtn.closest('.fade-in').querySelector('p[aria-label="Generated Prompt"]').textContent;
+                const text = `Check out this creative prompt I generated with Prompt Genius:\n\n"${promptText}"\n\n#AI #PromptEngineering`;
+                window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+            }
+            
+            if (whatsappBtn) {
+                const promptText = whatsappBtn.closest('.fade-in').querySelector('p[aria-label="Generated Prompt"]').textContent;
+                const text = `Check out this creative prompt I generated with Prompt Genius:\n\n"${promptText}"`;
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+            }
+        });
+        
+        favoritesList.addEventListener('click', (e) => {
+            const deleteBtn = e.target.closest('.delete-fav-btn');
+            if (deleteBtn) {
+                const docId = deleteBtn.dataset.id;
+                deleteFavorite(docId);
+            }
+        });
+
+        exportBtn.addEventListener('click', () => {
+            if (state.favorites.length === 0) {
+                showToast("No saved prompts to export.");
+                return;
+            }
+            const dataStr = JSON.stringify(state.favorites, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prompt-genius-favorites.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Exporting prompts...");
+        });
+
+        importBtn.addEventListener('click', () => importFile.click());
+        
+        importFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const prompts = JSON.parse(event.target.result);
+                    if (Array.isArray(prompts) && prompts.every(p => p.prompt)) {
+                        importFavorites(prompts);
+                    } else {
+                        throw new Error("Invalid file format.");
+                    }
+                } catch (error) {
+                    console.error("Import error:", error);
+                    showToast("Import failed: Invalid JSON file.");
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = ''; // Reset file input
+        });
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupFirebase();
+            authenticateUser();
+        });
+    </script>
+</body>
+</html>
